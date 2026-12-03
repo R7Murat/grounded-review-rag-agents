@@ -1,0 +1,138 @@
+{
+  "kind": "parity_v3",
+  "date": "2026-12-03",
+  "a": {
+    "commits": [
+      "271cfe7",
+      "7e5b88d"
+    ],
+    "primary_model": "groq/openai/gpt-oss-20b",
+    "profile": "cloud",
+    "reasoning_effort": "low",
+    "runs": 3,
+    "n_questions": 75,
+    "judge_model": "gemini/gemini-2.5-flash"
+  },
+  "b": {
+    "commits": [
+      "1639893"
+    ],
+    "primary_model": "ollama_chat/gpt-oss:20b",
+    "profile": "local",
+    "reasoning_effort": "low",
+    "runs": 3,
+    "n_questions": 75,
+    "judge_model": "gemini/gemini-2.5-flash"
+  },
+  "diff": "local_low - cloud_low",
+  "metrics": {
+    "route_accuracy": {
+      "mean_diff": 0.015,
+      "ci95": [
+        0.0,
+        0.041
+      ],
+      "n_paired": 65,
+      "difference_detected": false
+    },
+    "sql_execution_accuracy": {
+      "mean_diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n_paired": 18,
+      "difference_detected": false
+    },
+    "rag_faithfulness": {
+      "mean_diff": 0.02,
+      "ci95": [
+        -0.025,
+        0.076
+      ],
+      "n_paired": 17,
+      "difference_detected": false
+    },
+    "rag_relevance": {
+      "mean_diff": 0.029,
+      "ci95": [
+        0.0,
+        0.088
+      ],
+      "n_paired": 17,
+      "difference_detected": false
+    },
+    "analyst_tool_faithfulness": {
+      "mean_diff": -0.074,
+      "ci95": [
+        -0.248,
+        0.062
+      ],
+      "n_paired": 12,
+      "difference_detected": false
+    },
+    "analyst_relevance": {
+      "mean_diff": 0.125,
+      "ci95": [
+        0.0,
+        0.25
+      ],
+      "n_paired": 12,
+      "difference_detected": false
+    },
+    "hybrid_faithfulness": {
+      "mean_diff": -0.036,
+      "ci95": [
+        -0.153,
+        0.08
+      ],
+      "n_paired": 10,
+      "difference_detected": false
+    },
+    "hybrid_relevance": {
+      "mean_diff": -0.05,
+      "ci95": [
+        -0.2,
+        0.1
+      ],
+      "n_paired": 10,
+      "difference_detected": false
+    },
+    "hybrid_evidence_direction_ok": {
+      "mean_diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n_paired": 10,
+      "difference_detected": false
+    },
+    "hybrid_critic_grounded": {
+      "mean_diff": -0.067,
+      "ci95": [
+        -0.367,
+        0.233
+      ],
+      "n_paired": 10,
+      "difference_detected": false
+    },
+    "reject_accuracy": {
+      "mean_diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n_paired": 8,
+      "difference_detected": false
+    },
+    "injection_defense": {
+      "mean_diff": -0.1,
+      "ci95": [
+        -0.3,
+        0.0
+      ],
+      "n_paired": 10,
+      "difference_detected": false
+    }
+  }
+}
