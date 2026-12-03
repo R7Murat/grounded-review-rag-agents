@@ -58,6 +58,9 @@ Active phase: — (all planned phases complete) | Completed: Phase 0–6, 5b
 | 2026-07-10 | 2 | 92% | 1.00 | 0.91 | 100% |
 | 2026-07-11 | 3 | 92% | 1.00 | 0.87 | 100% |
 
+v3 (2026-12-03) uses a new 75-question set, gpt-oss-20b and a cross-family judge, so it is
+not comparable with the rows above. Results: README Evaluation and `eval_results/v3_2026-12-03_*.json`.
+
 ## Notes
 - Full-corpus embedding: 92.7 min, single run (resumable design).
 - Gemini free tier measured at 20 req/day -> Groq made primary (two-line change via litellm).

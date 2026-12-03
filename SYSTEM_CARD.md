@@ -22,8 +22,11 @@ before answers reach the user; unverifiable claims trigger one retry, then a hed
 response.
 
 ## Known limitations
-- LLM-as-judge metrics share the weaknesses of the judging model; faithfulness of 1.00
-  was measured on a 12-question RAG subset and should be read in that context.
+- LLM-as-judge metrics share the weaknesses of the judging model. The v3 judge (Gemini
+  2.5 Flash) is a different family from the generator but is not yet calibrated against
+  human labels, and it scored one run per profile (free-tier quota).
+- Hybrid questions are the weakest route (faithfulness about 0.65); the runtime critic
+  rejects most of their review evidence, so those answers report numbers only.
 - The router and judges depend on free-tier LLM providers; rate limits can add latency
   (an automatic provider fallback is in place).
 - Terraform state for the AWS deployment plan is local (single-developer project);
