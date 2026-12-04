@@ -23,8 +23,8 @@ if not (DATA_DIR / "chroma").exists():
 from copilot.graph import build_graph, run
 from copilot.observability import setup_tracing
 
-st.set_page_config(page_title="E-Commerce Intelligence Copilot", page_icon="🛒", layout="wide")
-st.title("🛒 E-Commerce Product Intelligence Copilot")
+st.set_page_config(page_title="Grounded Review RAG Agents", page_icon="🛒", layout="wide")
+st.title("🛒 Grounded Review RAG Agents")
 st.caption("Multi-agent RAG over Amazon Appliances reviews (2003–2023). "
            "Routes: SQL · RAG · Analyst · Hybrid — critic-gated, source-cited.")
 
@@ -36,19 +36,16 @@ def get_graph():
 
 
 with st.sidebar:
-    st.header("Example questions")
+    st.header("You can ask things like")
     examples = [
         "What are the 5 highest-rated stores with at least 10 products?",
         "What do users complain about regarding ice makers?",
         "How has review volume changed over the years?",
         "Which product declined the most in rating and why?",
     ]
-    for ex in examples:
-        if st.button(ex, use_container_width=True):
-            st.session_state["q"] = ex
+    st.markdown("\n".join(f"- {ex}" for ex in examples))  # info only: free text is the input
 
-q = st.text_input("Ask a question about appliance products and reviews:",
-                  value=st.session_state.get("q", ""))
+q = st.text_input("Ask a question about appliance products and reviews:")
 
 if st.button("Ask", type="primary") and q.strip():
     t0 = time.time()

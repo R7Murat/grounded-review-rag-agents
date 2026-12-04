@@ -51,8 +51,8 @@ def ask(question: str):
     return result["final_answer"], path
 
 
-with gr.Blocks(title="E-Commerce Product Intelligence Copilot") as demo:
-    gr.Markdown("# 🛒 E-Commerce Product Intelligence Copilot\n"
+with gr.Blocks(title="Grounded Review RAG Agents") as demo:
+    gr.Markdown("# 🛒 Grounded Review RAG Agents\n"
                 "Multi-agent RAG over Amazon Appliances reviews (2003–2023). "
                 "Routes: SQL · RAG · Analyst · Hybrid — critic-gated, source-cited.")
     q = gr.Textbox(label="Ask a question about appliance products and reviews")
@@ -60,7 +60,7 @@ with gr.Blocks(title="E-Commerce Product Intelligence Copilot") as demo:
     with gr.Row():
         answer = gr.Markdown(label="Answer")
         path = gr.Textbox(label="Agent path", lines=6)
-    gr.Examples(EXAMPLES, inputs=q)
+    gr.Markdown("**You can ask things like**\n" + "\n".join(f"- {ex}" for ex in EXAMPLES))
     btn.click(ask, inputs=q, outputs=[answer, path])
     q.submit(ask, inputs=q, outputs=[answer, path])
 

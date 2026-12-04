@@ -53,6 +53,12 @@ Bu dosya v3 çalışmasının kararlarını, kanıtlarını ve açık maddelerin
 | 3.3 Uyum hesabı | Tamam (kod) | `eval/calibrate.py`: judge puanı etiketlemeden önce sabitlenen kuralla 3 seviyeye çevrilir (1,0 sadık, ≥ 0,5 kısmen, < 0,5 sadık değil). Üç ikili için doğrusal ağırlıklı kappa, kesin uyum, karışıklık matrisi, bootstrap %95 aralık (B=10000, seed 0); bozulma yakalama oranı. `tests/test_calibrate.py` elle hesaplanmış örnekle. Ön deneme (sadece iki judge, 70 gerçek cevap): sadakat kappa 0,58, alaka 0,67. |
 | 3.4 Bozulmuş cevaplara judge | Bekliyor | `corrupt_v1.jsonl` 30 satır; Gemini ve Qwen, 60 çağrı (Murat onayıyla). |
 
+## Faz 4: durum
+
+| Adım | Durum | Kanıt |
+|---|---|---|
+| 4.0 Arayüz temizliği (öne alındı) | Tamam | Streamlit (`src/copilot/ui/app.py`) ve Gradio (`app.py`) başlıkları "Grounded Review RAG Agents". Örnek sorular "You can ask things like" başlığıyla düz liste, tıklanamaz; giriş serbest metin. AppTest: tek düğme "Ask", hata yok. HF veri reposu adı (`R7Murat/ecommerce-intel-data`) dış kaynak, değişmedi. Canlı demoya push sonrası yansır. |
+
 ## Kararlar
 
 | Tarih | Karar | Gerekçe |
