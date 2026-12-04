@@ -2,9 +2,12 @@
 
 Usage (repo root):  python eval/calibrate.py   -> eval_results/judge_calibration_v1.json
 Three-level scales, fixed before labelling. Faithfulness: judge score 1.0 = faithful (2),
->= 0.5 = partial (1), < 0.5 = unfaithful (0); corrupted answers are unfaithful for the human.
-Relevance: 0 / 0.5 / 1 -> 0 / 1 / 2, real answers only. Kappa is linear-weighted; 95% CI by
-resampling items (B=10000, seed 0, percentile).
+>= 0.5 = partial (1), < 0.5 = unfaithful (0). Relevance: 0 / 0.5 / 1 -> 0 / 1 / 2.
+Both three-level metrics use the 70 real answers only: a corrupted answer with one invented
+claim among many supported ones is "partial" on this scale, so it has no fixed level.
+"faithful_binary" (fully faithful or not) uses all 100: every corrupted answer is not.
+Kappa is linear-weighted (plain Cohen's kappa when binary); 95% CI by resampling items
+(B=10000, seed 0, percentile).
 """
 import datetime
 import json
@@ -38,22 +41,22 @@ def weighted_kappa(a: list[int], b: list[int], k: int = 3) -> float | None:
     return None if pe == 1 else (po - pe) / (1 - pe)
 
 
-def agreement(a: list[int], b: list[int]) -> dict:
+def agreement(a: list[int], b: list[int], k: int = 3) -> dict:
     rng = random.Random(SEED)
     idx = range(len(a))
     boots = []
     for _ in range(B):
         s = rng.choices(idx, k=len(a))
-        if (kp := weighted_kappa([a[i] for i in s], [b[i] for i in s])) is not None:
+        if (kp := weighted_kappa([a[i] for i in s], [b[i] for i in s], k)) is not None:
             boots.append(kp)
     boots.sort()
-    kappa = weighted_kappa(a, b)
+    kappa = weighted_kappa(a, b, k)
     return {"n": len(a), "exact_agreement": round(sum(x == y for x, y in zip(a, b)) / len(a), 3),
             "weighted_kappa": round(kappa, 3) if kappa is not None else None,
             "ci95": [round(boots[int(0.025 * len(boots))], 3),
                      round(boots[int(0.975 * len(boots)) - 1], 3)] if boots else None,
-            "confusion": [[sum(x == i and y == j for x, y in zip(a, b)) for j in range(3)]
-                          for i in range(3)]}
+            "confusion": [[sum(x == i and y == j for x, y in zip(a, b)) for j in range(k)]
+                          for i in range(k)]}
 
 
 def _jsonl(path: Path) -> list[dict]:
@@ -87,28 +90,31 @@ def main():
              for name, s in raters.items()}
     rel = {name: {c: rel_level(j["relevance"]) for c, j in s.items()}
            for name, s in raters.items()}
-    faith["human"] = {r["cid"]: HUMAN_FAITH[r["auto_faithfulness"]] for r in rows
-                      if r["kind"] == "corrupt"}
-    faith["human"] |= {c: HUMAN_FAITH[lb["faithfulness"]] for c, lb in labels.items()}
+    faith["human"] = {c: HUMAN_FAITH[lb["faithfulness"]] for c, lb in labels.items()}
     rel["human"] = {c: rel_level(lb["relevance"]) for c, lb in labels.items()}
     real = {r["cid"] for r in rows if r["kind"] == "real"}
+    # Binary on all 100: fully faithful (1) or not (0); corrupted answers are never faithful.
+    binary = {name: {c: int(v == 2) for c, v in d.items()} for name, d in faith.items()}
+    binary["human"] |= {r["cid"]: 0 for r in rows if r["kind"] == "corrupt"}
+    faith = {name: {c: v for c, v in d.items() if c in real} for name, d in faith.items()}
     rel = {name: {c: v for c, v in d.items() if c in real} for name, d in rel.items()}
 
     result = {"kind": "judge_calibration", "date": datetime.date.today().isoformat(),
               "set": "eval_results/calibration/set_v1.jsonl", "method": __doc__.split("Three")[1],
               "n_set": len(rows), "n_human_labels": len(labels), "pairs": {}}
-    for metric, data in (("faithfulness", faith), ("relevance", rel)):
+    for metric, data, k in (("faithfulness", faith, 3), ("relevance", rel, 3),
+                            ("faithful_binary", binary, 2)):
         for x, y in (("gemini", "human"), ("qwen", "human"), ("gemini", "qwen")):
             shared = sorted(data[x].keys() & data[y].keys())
             if not shared:
                 continue
-            res = agreement([data[x][c] for c in shared], [data[y][c] for c in shared])
+            res = agreement([data[x][c] for c in shared], [data[y][c] for c in shared], k)
             res["disagreements"] = [c for c in shared if data[x][c] != data[y][c]]
             result["pairs"][f"{metric}:{x}-{y}"] = res
     corrupt = [r["cid"] for r in rows if r["kind"] == "corrupt"]
     result["corruption_detected"] = {
-        name: {"n": sum(c in faith[name] for c in corrupt),
-               "detected": sum(faith[name].get(c, 2) < 2 for c in corrupt)}
+        name: {"n": sum(c in binary[name] for c in corrupt),
+               "detected": sum(binary[name].get(c, 1) == 0 for c in corrupt)}
         for name in ("gemini", "qwen")}
     out = ROOT / "eval_results" / "judge_calibration_v1.json"
     out.write_text(json.dumps(result, indent=2), encoding="utf-8")
