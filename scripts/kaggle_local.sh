@@ -3,8 +3,9 @@
 # Run in a Kaggle notebook (GPU T4 x2, Internet on) from the cloned repo root:
 #   !git clone --depth 1 --branch v3 https://github.com/R7Murat/grounded-review-rag-agents.git
 #   %cd grounded-review-rag-agents
-#   !bash scripts/kaggle_local.sh [low|medium|high|default] [smoke|eval]
+#   !bash scripts/kaggle_local.sh [low|medium|high|default] [smoke|eval|route]
 # eval: three golden-set runs (generation only; judge.py runs later on the laptop).
+# route: router-only check plus the 10 injection questions (dry run 9), after a router change.
 # Needs a Kaggle dataset with products.db and the chroma/ folder attached as input.
 set -euo pipefail
 EFFORT="${1:-default}"
@@ -34,6 +35,10 @@ if [ "$MODE" = eval ]; then
   export REASONING_EFFORT=$([ "$EFFORT" = default ] || echo "$EFFORT")
   for RUN in 1 2 3; do python eval/run_eval.py --run "$RUN"; done
   cp eval_results/raw/v3_local_*.jsonl "$OUT/"
+elif [ "$MODE" = route ]; then
+  export REASONING_EFFORT=$([ "$EFFORT" = default ] || echo "$EFFORT")
+  python scripts/route_check.py | tee "$OUT/route_check_local.txt"
+  python eval/run_eval.py --run 9 --ids "$(seq -f 'inj_%02g' -s, 1 10)" | tee "$OUT/injection_local_r9.txt"
 else
   python scripts/trace_demo.py
   python scripts/smoke.py "$EFFORT"
