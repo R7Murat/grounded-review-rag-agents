@@ -44,6 +44,15 @@ Bu dosya v3 çalışmasının kararlarını, kanıtlarını ve açık maddelerin
 | 2.5 README tablosu | Tamam | README Evaluation: cloud, local ve fark sütunları, her sayı aralığıyla üç JSON'dan. Notlar: judge sadece r1 ve kalibre değil (Faz 3); analyst ve hybrid satırları B22 düzeltmesinden önceki kodla (`271cfe7`, `7e5b88d`). SYSTEM_CARD sınırlamaları ve STATUS.md geçmiş notu güncellendi. |
 | 2.6 Gemini–Qwen uyumu (keşif) | Tamam | 78 soru (r1, iki profil): relevance kesin uyum 0,89, ağırlıklı kappa 0,66; faithfulness ortalama mutlak fark 0,08, Spearman 0,67, "1,00 mı" kappa 0,54; ortalamalar neredeyse aynı (rel 0,878 / 0,878, faith 0,868 / 0,869). RAG'de kappa ~0 çünkü puanların neredeyse hepsi 1,00 (yaygınlık paradoksu); orada kesin uyum 0,97. Hesap tek seferlik, README'ye girmez. |
 
+## Faz 3: durum
+
+| Adım | Durum | Kanıt |
+|---|---|---|
+| 3.1 Kalibrasyon seti | Tamam | `scripts/calib_build.py` (seed 0, LLM yok): `eval_results/calibration/set_v1.jsonl`, 100 satır. 70 gerçek cevap Faz 2 r1'den (iki judge da puanlamış 78 cevaptan), tip × profil tabakalı: rag 15+15, analyst 11+11, hybrid 9+9. 30 bozulmuş cevap, tip başına 10: sayı değiştirme (analyst 5, hybrid 5, rag 2; rag cevaplarında değiştirilecek sayı az) ve bağlamda olmayan iddia ekleme (rag 8, analyst 5, hybrid 5); otomatik "sadık değil". sql, reject, injection kodla ölçüldüğü için sette yok. |
+| 3.2 Etiketleme ekranı | Tamam (kod) | `scripts/label_app.py` (Streamlit, anahtar yok): sadece 70 gerçek cevap, karışık sıra; judge puanı, profil ve kimlik görünmez. Sadakat (sadık / kısmen / sadık değil) ve alaka (1 / 0,5 / 0); yönerge judge rubriğiyle aynı. AppTest ile denendi, deneme etiketi silindi. Murat etiketleyecek. |
+| 3.3 Uyum hesabı | Tamam (kod) | `eval/calibrate.py`: judge puanı etiketlemeden önce sabitlenen kuralla 3 seviyeye çevrilir (1,0 sadık, ≥ 0,5 kısmen, < 0,5 sadık değil). Üç ikili için doğrusal ağırlıklı kappa, kesin uyum, karışıklık matrisi, bootstrap %95 aralık (B=10000, seed 0); bozulma yakalama oranı. `tests/test_calibrate.py` elle hesaplanmış örnekle. Ön deneme (sadece iki judge, 70 gerçek cevap): sadakat kappa 0,58, alaka 0,67. |
+| 3.4 Bozulmuş cevaplara judge | Bekliyor | `corrupt_v1.jsonl` 30 satır; Gemini ve Qwen, 60 çağrı (Murat onayıyla). |
+
 ## Kararlar
 
 | Tarih | Karar | Gerekçe |
@@ -115,6 +124,6 @@ Bu dosya v3 çalışmasının kararlarını, kanıtlarını ve açık maddelerin
 
 ## Sıradaki adım
 
-Faz 2 kapısı (2026-12-03): README'deki her v3 sayısı `eval_results/v3_2026-12-03_*.json`'dan, aralığıyla; parite raporlandı. Sırada Faz 3 (judge kalibrasyonu: 100 örnek, 70'ini Murat etiketler). Faz 3 öncesi ya da sırasında: B22, B25, B26 sonrası koda göre analyst, hybrid ve injection satırlarını yeniden ölçmek (cloud ve Kaggle local), B24. Açık: B2, B11, B13, B15, B16, B17, B18, B19, B20, B21, B24. D10 low/medium golden karşılaştırması kota elverirse.
+Faz 2 kapısı (2026-12-03): README'deki her v3 sayısı `eval_results/v3_2026-12-03_*.json`'dan, aralığıyla; parite raporlandı. Faz 3 sürüyor: set, etiketleme ekranı ve uyum hesabı hazır (3.1–3.3); sırada bozulmuş cevaplara judge (3.4), Murat'ın 70 etiketi, `calibrate.py` ve `docs/judge_calibration.md`. Faz 3 öncesi ya da sırasında: B22, B25, B26 sonrası koda göre analyst, hybrid ve injection satırlarını yeniden ölçmek (cloud ve Kaggle local), B24. Açık: B2, B11, B13, B15, B16, B17, B18, B19, B20, B21, B24. D10 low/medium golden karşılaştırması kota elverirse.
 
 Langfuse'u başlatma: `cd infra/langfuse && docker compose up -d`, arayüz http://localhost:3000 (giriş bilgisi `infra/langfuse/.env` içinde `LANGFUSE_INIT_USER_*`).

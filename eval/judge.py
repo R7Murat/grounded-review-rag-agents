@@ -84,7 +84,8 @@ def main(paths: list[str]):
         for row in map(json.loads, p.read_text(encoding="utf-8").splitlines()):
             if row["type"] not in JUDGED_TYPES or row["id"] in done:
                 continue
-            res = (judge(golden[row["id"]]["question"], row["context"], row["final_answer"])
+            question = row.get("question") or golden[row["id"]]["question"]  # calibration rows carry it
+            res = (judge(question, row["context"], row["final_answer"])
                    if row.get("final_answer") else
                    {"claims_total": 0, "claims_supported": 0, "relevance": 0.0,
                     "faithfulness": 0.0, "note": "no answer"})
