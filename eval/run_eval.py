@@ -3,7 +3,7 @@ ops metrics. Judge scores are added afterwards by eval/judge.py.
 
 Usage (repo root, PYTHONPATH=src):  python eval/run_eval.py --run 1
 Resumable: rerun the same command after a quota stop; finished questions are skipped.
-Writes eval_results/raw/v3_<profile>_<effort>_r<run>.jsonl, one row per question.
+Writes eval_results/raw/v3_<profile>_<effort>[_<series>]_r<run>.jsonl, one row per question.
 Fallback is off, so every answer comes from the primary model or is recorded as an error.
 """
 import argparse
@@ -109,11 +109,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", type=int, required=True)
     ap.add_argument("--ids", help="comma-separated question ids only (dry run)")
+    ap.add_argument("--series", default="", help="file-name tag for re-runs after a code change")
     args = ap.parse_args()
     assert not FALLBACK_MODEL, "fallback must be off in eval"
 
     effort = REASONING_EFFORT or "default"
-    out = harness.ROOT / "eval_results" / "raw" / f"v3_{PROFILE}_{effort}_r{args.run}.jsonl"
+    tag = "_".join(filter(None, [PROFILE, effort, args.series]))  # report.py summary <tag>
+    out = harness.ROOT / "eval_results" / "raw" / f"v3_{tag}_r{args.run}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     done = {json.loads(ln)["id"] for ln in out.read_text(encoding="utf-8").splitlines()} \
         if out.exists() else set()

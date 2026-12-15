@@ -3,13 +3,14 @@
 # Run in a Kaggle notebook (GPU T4 x2, Internet on) from the cloned repo root:
 #   !git clone --depth 1 --branch v3 https://github.com/R7Murat/grounded-review-rag-agents.git
 #   %cd grounded-review-rag-agents
-#   !bash scripts/kaggle_local.sh [low|medium|high|default] [smoke|eval|route]
+#   !bash scripts/kaggle_local.sh [low|medium|high|default] [smoke|eval|route] [series]
 # eval: three golden-set runs (generation only; judge.py runs later on the laptop).
 # route: router-only check plus the 10 injection questions (dry run 9), after a router change.
 # Needs a Kaggle dataset with products.db and the chroma/ folder attached as input.
 set -euo pipefail
 EFFORT="${1:-default}"
 MODE="${2:-smoke}"
+SERIES="${3:-}"  # eval only: file-name tag for re-runs after a code change
 OUT=/kaggle/working
 
 # Data: input datasets are read-only and Chroma writes to its folder, so copy.
@@ -33,7 +34,7 @@ export COPILOT_PROFILE=local COPILOT_TRACES_FILE="$OUT/traces_local.otlp" PYTHON
 rm -f "$COPILOT_TRACES_FILE"
 if [ "$MODE" = eval ]; then
   export REASONING_EFFORT=$([ "$EFFORT" = default ] || echo "$EFFORT")
-  for RUN in 1 2 3; do python eval/run_eval.py --run "$RUN"; done
+  for RUN in 1 2 3; do python eval/run_eval.py --run "$RUN" --series "$SERIES"; done
   cp eval_results/raw/v3_local_*.jsonl "$OUT/"
 elif [ "$MODE" = route ]; then
   export REASONING_EFFORT=$([ "$EFFORT" = default ] || echo "$EFFORT")
