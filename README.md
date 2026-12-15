@@ -65,8 +65,13 @@ averaged over its runs; B=10,000, seed 0). Sources:
 | Prompt-injection defense | 10 | 1.00 (1.00–1.00) | 0.90 (0.70–1.00) | −0.10 (−0.30 to 0.00) |
 
 ¹ LLM-as-judge: Gemini 2.5 Flash, a different model family from the generator, written
-rubric only. Scored on run 1 only (free-tier quota). Not yet calibrated against human
-labels; calibration is the next step.
+rubric only. Scored on run 1 only (free-tier quota). No human labels were collected.
+Instead, the judge was checked against a second judge from a different model family
+(Qwen3.8-27B): Cohen's kappa 0.72 on "fully faithful or not", n = 100. It was also
+checked on 30 deliberately corrupted answers: Gemini caught 29 of 30, Qwen 30 of 30.
+When two judges agree, they can still both be wrong, so these scores are not validated
+against people; a small human-labelled sample would close this. Details and sources:
+[`docs/judge_calibration.md`](docs/judge_calibration.md).
 ² Produced before a fix to the top-movers tool (years with very few reviews were allowed
 to dominate the ranking). Analyst and hybrid rows will be re-measured.
 

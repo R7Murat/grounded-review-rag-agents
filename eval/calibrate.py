@@ -95,7 +95,8 @@ def main():
     real = {r["cid"] for r in rows if r["kind"] == "real"}
     # Binary on all 100: fully faithful (1) or not (0); corrupted answers are never faithful.
     binary = {name: {c: int(v == 2) for c, v in d.items()} for name, d in faith.items()}
-    binary["human"] |= {r["cid"]: 0 for r in rows if r["kind"] == "corrupt"}
+    if labels:  # without human labels there is no human rater, not a constant one
+        binary["human"] |= {r["cid"]: 0 for r in rows if r["kind"] == "corrupt"}
     faith = {name: {c: v for c, v in d.items() if c in real} for name, d in faith.items()}
     rel = {name: {c: v for c, v in d.items() if c in real} for name, d in rel.items()}
 

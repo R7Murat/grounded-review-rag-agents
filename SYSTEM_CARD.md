@@ -23,8 +23,11 @@ response.
 
 ## Known limitations
 - LLM-as-judge metrics share the weaknesses of the judging model. The v3 judge (Gemini
-  2.5 Flash) is a different family from the generator but is not yet calibrated against
-  human labels, and it scored one run per profile (free-tier quota).
+  2.5 Flash) is a different family from the generator and scored one run per profile
+  (free-tier quota). No human labels were collected. The judge was checked only against a
+  second judge from a different family, Qwen: kappa 0.72. It was also checked on 30
+  corrupted answers, of which it caught 29. These checks do not validate it against people
+  ([docs/judge_calibration.md](docs/judge_calibration.md)).
 - Hybrid questions are the weakest route (faithfulness about 0.65); the runtime critic
   rejects most of their review evidence, so those answers report numbers only.
 - The router and judges depend on free-tier LLM providers; rate limits can add latency
