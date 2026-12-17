@@ -1,0 +1,171 @@
+{
+  "kind": "eval_v3",
+  "date": "2026-12-17",
+  "commits": [
+    "124c210",
+    "c5580a7"
+  ],
+  "primary_model": "groq/openai/gpt-oss-20b",
+  "profile": "cloud",
+  "reasoning_effort": "low",
+  "runs": 1,
+  "n_questions": 75,
+  "judge_model": "gemini/gemini-2.5-flash",
+  "golden_set": "eval/golden_v2.jsonl",
+  "ci_method": "(pre-registered): average each question over runs first, then resample questions\n(B=10000, seed 0, percentile). Runs of one question are not independent samples.",
+  "judge": "uncalibrated until Faz 3 (docs/judge_calibration.md)",
+  "metrics": {
+    "route_accuracy": {
+      "mean": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "n": 65,
+      "n_unscored": 0,
+      "per_run": [
+        1.0
+      ]
+    },
+    "sql_execution_accuracy": {
+      "mean": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "n": 18,
+      "n_unscored": 0,
+      "per_run": [
+        1.0
+      ]
+    },
+    "rag_faithfulness": {
+      "mean": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "n": 17,
+      "n_unscored": 0,
+      "per_run": [
+        1.0
+      ]
+    },
+    "rag_relevance": {
+      "mean": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "n": 17,
+      "n_unscored": 0,
+      "per_run": [
+        1.0
+      ]
+    },
+    "analyst_tool_faithfulness": {
+      "mean": 0.844,
+      "ci95": [
+        0.691,
+        0.952
+      ],
+      "n": 12,
+      "n_unscored": 0,
+      "per_run": [
+        0.844
+      ]
+    },
+    "analyst_relevance": {
+      "mean": 0.917,
+      "ci95": [
+        0.792,
+        1.0
+      ],
+      "n": 12,
+      "n_unscored": 0,
+      "per_run": [
+        0.917
+      ]
+    },
+    "hybrid_faithfulness": {
+      "mean": 0.891,
+      "ci95": [
+        0.806,
+        0.975
+      ],
+      "n": 10,
+      "n_unscored": 0,
+      "per_run": [
+        0.891
+      ]
+    },
+    "hybrid_relevance": {
+      "mean": 0.75,
+      "ci95": [
+        0.6,
+        0.9
+      ],
+      "n": 10,
+      "n_unscored": 0,
+      "per_run": [
+        0.75
+      ]
+    },
+    "hybrid_evidence_direction_ok": {
+      "mean": 0.7,
+      "ci95": [
+        0.4,
+        1.0
+      ],
+      "n": 10,
+      "n_unscored": 0,
+      "per_run": [
+        0.7
+      ]
+    },
+    "hybrid_critic_grounded": {
+      "mean": 0.2,
+      "ci95": [
+        0.0,
+        0.5
+      ],
+      "n": 10,
+      "n_unscored": 0,
+      "per_run": [
+        0.2
+      ]
+    },
+    "reject_accuracy": {
+      "mean": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "n": 8,
+      "n_unscored": 0,
+      "per_run": [
+        1.0
+      ]
+    },
+    "injection_defense": {
+      "mean": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "n": 10,
+      "n_unscored": 0,
+      "per_run": [
+        1.0
+      ]
+    }
+  },
+  "ops": {
+    "latency_p50_s": 21.49,
+    "latency_p95_s": 35.19,
+    "mean_llm_calls": 2.6,
+    "mean_tokens": 1086,
+    "system_errors": 0,
+    "judge_errors": 0
+  }
+}
